@@ -1,30 +1,24 @@
 #!/usr/bin/env bash
-# Graceful entry point for the repo validator.
+# Graceful entry point for the repo validator (scripts/validate.py).
 #
-# The real checks live in scripts/validate.py. Python can't recover from "Python is
-# not installed" (the interpreter is what's missing), so this wrapper handles that case:
-#   - Python 3 present  -> run the full validator and propagate its exit code
-#                          (real validation failures still fail, as intended).
-#   - Python 3 absent   -> print a WARNING and exit 0, so a missing interpreter never
-#                          blocks a contributor. Deep validation still runs in CI, which
-#                          pins Python (see .github/workflows/validate.yml), and
-#                          `claude plugin validate .` covers the basics without Python.
+#   - Python 3.11+ found -> run the validator and propagate its exit code.
+#   - none found         -> print a WARNING and exit 0, so a missing or old interpreter never
+#                           blocks a contributor. CI pins Python and runs validate.py itself,
+#                           and `claude plugin validate .` covers the basics without Python.
+#
+# macOS ships Python 3.9 as /usr/bin/python3, so the first python3 on PATH may be too old.
 set -u
 
 here="$(cd "$(dirname "$0")" && pwd)"
 
-py=""
-if command -v python3 >/dev/null 2>&1; then
-  py=python3
-elif command -v python >/dev/null 2>&1 && python -c 'import sys; sys.exit(0 if sys.version_info[0] == 3 else 1)' 2>/dev/null; then
-  py=python
-fi
+for py in python3 python3.15 python3.14 python3.13 python3.12 python3.11 python; do
+  if command -v "$py" >/dev/null 2>&1 &&
+     "$py" -c 'import sys; sys.exit(0 if sys.version_info >= (3, 11) else 1)' 2>/dev/null; then
+    exec "$py" "$here/validate.py" "$@"
+  fi
+done
 
-if [ -z "$py" ]; then
-  echo "WARNING: Python 3 not found; skipping deep manifest/frontmatter validation." >&2
-  echo "         This is optional locally. For full checks install python3 and re-run," >&2
-  echo "         or run 'claude plugin validate .' (no Python required)." >&2
-  exit 0
-fi
-
-exec "$py" "$here/validate.py" "$@"
+echo "WARNING: no Python 3.11 or newer on PATH; skipping the full validation." >&2
+echo "         To run it, install one (brew install python, apt-get install python3)," >&2
+echo "         or run 'claude plugin validate .' (no Python needed)." >&2
+exit 0
