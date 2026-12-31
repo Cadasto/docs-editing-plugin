@@ -1,6 +1,6 @@
 ---
 name: marketing-copy
-description: Use when asked for positioning or promotional copy ("write the landing page", "the hero section", "a tagline", "product or feature copy", "the launch announcement or release post", "make the pitch clearer"). Benefit-led copy for technical readers, claims grounded.
+description: Load before writing or improving promotional copy, even one line or a product page pasted into the chat ("make this page more compelling", "write the landing page", "the hero section", "a tagline", "the launch announcement", "make the pitch clearer", "add a testimonial or a statistic"). Benefit-led copy for technical readers; invents no proof.
 argument-hint: "<what to position> [page kind: hero | feature | announcement | one-pager]"
 allowed-tools: Read, Write, Edit, Glob, Grep, Bash, WebFetch
 ---
@@ -9,7 +9,9 @@ allowed-tools: Read, Write, Edit, Glob, Grep, Bash, WebFetch
 
 Write copy for **$ARGUMENTS**.
 
-> **`references/…` paths resolve from the plugin root** (beside `skills/`, two levels up, not under this skill): `${CLAUDE_PLUGIN_ROOT}/references/…` on Claude Code, `../../references/…` relative, or Glob for the installed copy.
+> **`references/…` and `scripts/…` paths resolve from the plugin root**, two levels up from this skill, not under it: `${CLAUDE_PLUGIN_ROOT}/references/…` on Claude Code, `../../references/…` relative, or Glob for the installed copy.
+
+**Human-facing prose only.** Agent-instruction files (`AGENTS.md`, `CLAUDE.md`, rules, skill and agent definitions) are out of scope (`references/doc-types.md` §3). Say so and stop.
 
 ## The constraint that defines this skill
 
@@ -35,6 +37,8 @@ Copy cannot be written from a request. Establish, from the repo and the code (no
 
 Anything the user supplies (real metrics, real quotes, real customers) is usable **as given, attributed**. Never extend, round, or embellish it.
 
+For a short pasted text, that text is the evidence: work from the facts it states, and do not turn one into a wider promise ("keeps a log of every copy" does not mean "never lose a file").
+
 ## 2 · Structures that work
 
 **Hero** (four elements, in this order):
@@ -57,11 +61,12 @@ Apply `references/style-guide.md`; for marketing copy specifically:
 - **Concrete nouns over categories.** "`go vet` misses goroutine leaks" beats "improves code quality".
 - **Say the limit out loud.** A prerequisites line and a plain `experimental` label buy more trust than a page of superlatives.
 - **Shorter than feels finished.** Cut every sentence that does not add a fact. Most technical landing copy is twice as long as it needs to be.
+- **No line that would fit any other product.** If a sentence could move unchanged to a competitor's page, replace it with a mechanism or limit of this one, or cut it (`references/ai-tells.md` §0).
 - **No fake voice.** No invented "we've all been there" anecdotes, no imagined user, no rhetorical questions standing in for a claim.
 
 ## 4 · Self-check before handing over
 
-Run this list explicitly and report the result:
+Run this list explicitly. For a page or file, report the result; for a short pasted text, give the copy first and report only what failed or is missing, in at most three lines:
 
 - [ ] Every number, quote, name, and comparative has a source I can produce in one step.
 - [ ] Nothing invented from `claims-and-evidence.md` §2: no stats, social proof, endorsement, urgency, or superiority claim.
@@ -73,7 +78,7 @@ Run this list explicitly and report the result:
 - [ ] No AI tells from `references/ai-tells.md`: no em dashes, staged contrasts, quotable closers or inflated significance. Launch copy attracts them most.
 - [ ] `vale` run on the result.
 
-State plainly what a page would need in order to make a stronger claim ("a published benchmark", "permission to quote a named user") rather than making the claim without it.
+State plainly what a page would need in order to make a stronger claim ("a published benchmark", "permission to quote a named user") rather than making the claim without it. List those after the copy. Put `[NEED: …]` slots inside it only when the user asks for slots to fill, and never fill one with a plausible example (`references/claims-and-evidence.md` §3).
 
 ## 5 · Hand off
 

@@ -1,6 +1,6 @@
 ---
 name: technical-writing
-description: Use when asked to write documentation ("write a README", "document this API or feature", "write a how-to, tutorial, or reference page", "write release notes or a changelog entry", "structure the docs", "what should this document contain?"). New docs; editing existing prose is copy-editing.
+description: Load before writing any new documentation, from a full page to one short section in the chat ("write a README", "document this API or feature", "write a how-to, tutorial, or reference page", "write release notes or a changelog entry", "structure the docs", "what should this document contain?"). Editing existing prose is copy-editing.
 argument-hint: "<what to document> [target file or doc kind]"
 allowed-tools: Read, Write, Edit, Glob, Grep, Bash
 ---
@@ -9,7 +9,7 @@ allowed-tools: Read, Write, Edit, Glob, Grep, Bash
 
 Draft documentation for **$ARGUMENTS**.
 
-> **`references/…` paths resolve from the plugin root** (beside `skills/`, two levels up, not under this skill): `${CLAUDE_PLUGIN_ROOT}/references/…` on Claude Code, `../../references/…` relative, or Glob for the installed copy.
+> **`references/…` and `scripts/…` paths resolve from the plugin root**, two levels up from this skill, not under it: `${CLAUDE_PLUGIN_ROOT}/references/…` on Claude Code, `../../references/…` relative, or Glob for the installed copy.
 
 ## 1 · Orient before drafting
 

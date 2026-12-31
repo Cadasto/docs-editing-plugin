@@ -1,6 +1,6 @@
 ---
 name: seo-audit
-description: Use when asked about search-engine visibility ("run an SEO audit", "fix titles and meta descriptions", "check headings, internal links, sitemap, robots.txt", "why isn't this page indexed?", "find duplicate or orphan pages"). Classic SEO, not AI citability (ai-seo).
+description: Load before answering any question about search-engine visibility, even for one page or HTML pasted into the chat ("why is this page not in Google?", "run an SEO audit", "fix titles and meta descriptions", "check headings, links, sitemap, robots.txt", "find duplicate or orphan pages"). Classic SEO; AI citability is ai-seo.
 argument-hint: "<site URL, built output dir, or page path> [--fix]"
 allowed-tools: Read, Edit, Glob, Grep, Bash, WebFetch
 ---
@@ -9,7 +9,7 @@ allowed-tools: Read, Edit, Glob, Grep, Bash, WebFetch
 
 Audit **$ARGUMENTS**.
 
-> **`references/…` paths resolve from the plugin root** (beside `skills/`, two levels up, not under this skill): `${CLAUDE_PLUGIN_ROOT}/references/…` on Claude Code, `../../references/…` relative, or Glob for the installed copy.
+> **`references/…` and `scripts/…` paths resolve from the plugin root**, two levels up from this skill, not under it: `${CLAUDE_PLUGIN_ROOT}/references/…` on Claude Code, `../../references/…` relative, or Glob for the installed copy.
 
 The checklist is `references/seo-checklist.md` §§1–3 and §5. This skill is the procedure around it.
 
@@ -33,20 +33,20 @@ Never report a `<title>` or canonical URL as correct on the strength of front ma
 
 ## 2 · Audit passes
 
-**Pass A: per-page essentials** (`seo-checklist.md` §1). For each page: unique `<title>` (specific term first, ≤ ~60 chars), unique 120–160 char meta description, exactly one `<h1>` that is the page's subject and not the site name, unbroken heading order, self-referencing absolute canonical, `lang` on `<html>`, functional `alt` on images, descriptive link text.
+**Pass A: per-page essentials** (`seo-checklist.md` §1). For each page: unique `<title>` with the specific term first, unique meta description that says what this page holds, exactly one `<h1>` that is the page's subject and not the site name, unbroken heading order, self-referencing absolute canonical, `lang` on `<html>`, functional `alt` on images, descriptive link text.
 
-Useful greps over the built output (adapt to the generator):
+Run the bundled checker over the build output, or over a fetched page:
 
 ```bash
-grep -rL '<meta name="description"' site --include='*.html'   # pages with no description
-grep -rho '<title>[^<]*</title>' site | sort | uniq -d        # duplicated titles
-grep -rc '<h1' site --include='*.html' | grep -v ':1$'        # zero or multiple h1
-grep -rL 'rel="canonical"' site --include='*.html'            # missing canonical
+python3 "${CLAUDE_PLUGIN_ROOT}/scripts/page-check.py" site/
+curl -sL https://example.org/page/ | python3 "${CLAUDE_PLUGIN_ROOT}/scripts/page-check.py" -
 ```
 
-**Pass B: structure and crawlability** (§2). `robots.txt` present, not blocking render-critical assets, naming the sitemap. `sitemap.xml` generated, canonical URLs only, no redirected or `noindex` entries. URLs stable, lowercase, hyphenated. Renamed and removed pages have single-hop `301`s. **No orphans**: every page reachable from the nav or an in-body link. A useful 404.
+It reports missing, repeated and duplicated elements, `noindex`, heading jumps, missing `alt`, vague link text and invalid JSON-LD. Do not replace it with `grep`, which misreads minified pages. It needs Python 3.11 or newer; without it, say so and inspect a sample by hand. Whether a title is specific or a description fits the page is your judgment.
 
-**Pass C: content signals** (§3). One page per intent: flag pages competing for the same query and propose a merge plus redirect. First paragraph answers. Each `h2` section self-contained enough to survive being extracted. Real terminology, no synonym stuffing.
+**Pass B: structure and crawlability** (§2). `robots.txt` present, not blocking render-critical assets, naming the sitemap, and which AI crawlers it blocks (search and training agents are separate choices). `sitemap.xml` generated, canonical URLs only, no redirected or `noindex` entries. URLs stable, lowercase, hyphenated. Renamed and removed pages have single-hop `301`s. **No orphans**: every page reachable from the nav or an in-body link. A useful 404.
+
+**Pass C: content signals** (§3). One page per intent: flag pages competing for the same query and propose a merge plus redirect. First paragraph answers. Each `h2` section makes sense to a reader who lands on it. Real terminology, no synonym stuffing.
 
 **Pass D: anti-patterns** (§5). Keyword padding, hidden text, doorway pages, structured data for content not on the page, invented FAQs. An invented FAQ is also a claims violation (`references/claims-and-evidence.md`).
 
@@ -64,9 +64,11 @@ Always state:
 
 ## 4 · Fixing
 
+Never edit an agent-instruction file (`AGENTS.md`, `CLAUDE.md`, rules), even to fix a link (`references/doc-types.md` §3).
+
 With `--fix`, apply only the mechanical, unambiguous repairs: a missing `lang`, an untagged image, a heading level, a `robots.txt` sitemap line. **Edit the source, never the build output**; a fix in `site/` disappears on the next build.
 
-Leave to a human: anything that changes a URL (it breaks inbound links), page merges, and any rewrite of copy; hand those to `copy-editing` or `marketing-copy`. Re-build and re-audit the touched pages, and report the before/after.
+Leave to a human: anything that changes a URL (it breaks inbound links), any change to which crawlers `robots.txt` allows, page merges, and any rewrite of copy; hand those to `copy-editing` or `marketing-copy`. Re-build and re-audit the touched pages, and report the before/after.
 
 ## 5 · Hand off
 
