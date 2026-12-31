@@ -18,7 +18,7 @@ json_escape() {
 # Plain stdout is not enough: Claude Code passes it to the model on SessionStart but not on
 # PostToolUse, and Cursor documents only a JSON `additional_context` field.
 #   Claude Code  https://code.claude.com/docs/en/hooks
-#   Cursor       https://cursor.com/docs/hooks
+#   Cursor       https://docs.grok.com/build/agents-window/hooks
 emit_context() {
   local text
   text="$(json_escape "$2")"

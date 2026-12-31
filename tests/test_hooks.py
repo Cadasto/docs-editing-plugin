@@ -81,6 +81,39 @@ class Hooks(unittest.TestCase):
         (self.base / ".vale.ini").write_text("")        # above the repo: not an opt-in
         self.assertIsNone(self.lint(self.page))
 
+    def test_agent_instruction_files_are_skipped(self):
+        skipped = ("AGENTS.md", "docs/CLAUDE.md", ".claude/notes.md", ".github/copilot-instructions.md",
+                   "skills/x/SKILL.md", "agents/reviewer.md", "plugins/one/agents/reviewer.md")
+        for manifest in (".claude-plugin", "plugins/one/.cursor-plugin"):
+            (self.repo / manifest).mkdir(parents=True)
+        for name in skipped + ("docs/agents/page.md",):
+            page = self.repo / name
+            page.parent.mkdir(parents=True, exist_ok=True)
+            page.write_text("text\n")
+            for path in (page, name):                   # absolute, then relative to the project
+                out = self.lint(path, CLAUDE_PROJECT_DIR=str(self.repo))
+                if name in skipped:
+                    self.assertIsNone(out, path)
+                else:                                   # pages about agents are documentation
+                    self.assertIsNotNone(out, path)
+
+    def test_a_worktree_under_dot_claude_is_linted(self):
+        worktree = self.repo / ".claude" / "worktrees" / "wt"
+        (worktree / "docs").mkdir(parents=True)
+        (worktree / ".git").write_text("gitdir: elsewhere\n")
+        (worktree / ".vale.ini").write_text("")
+        for name, linted in (("docs/page.md", True), ("AGENTS.md", False), (".claude/notes.md", False)):
+            page = worktree / name
+            page.parent.mkdir(exist_ok=True)
+            page.write_text("text\n")
+            self.assertEqual(self.lint(page) is not None, linted, name)
+
+    def test_cursor_matcher_covers_both_edit_tools(self):
+        entry, = json.loads((HOOKS / "cursor-hooks.json").read_text())["hooks"]["postToolUse"]
+        for tool in ("Write", "StrReplace"):
+            self.assertRegex(tool, entry["matcher"])
+        self.assertNotRegex("Read", entry["matcher"])
+
     def test_session_start_reads_the_project_not_the_plugin(self):
         empty = self.base / "empty"
         empty.mkdir()

@@ -10,7 +10,7 @@
     "postToolUse": [
       {
         "command": "bash hooks/prose-lint-on-save.sh",
-        "matcher": "Write",
+        "matcher": "Write|StrReplace",
         "timeout": 30
       }
     ]

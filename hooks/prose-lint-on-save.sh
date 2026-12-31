@@ -25,12 +25,6 @@ f="$(printf '%s' "$payload" \
       | sed -E 's/.*"([^"]+)"$/\1/')"
 
 case "$f" in *.md|*.mdx|*.markdown) ;; *) exit 0 ;; esac
-# Agent-instruction files address a model, not a reader: never prose-edited (doc-types.md §3).
-case "$f" in
-  */AGENTS.md|*/CLAUDE.md|*/CLAUDE.local.md|*/GEMINI.md|*/SKILL.md) exit 0 ;;
-  */copilot-instructions.md|*/.claude/*|*/.cursor/*) exit 0 ;;
-esac
-
 case "$f" in /*) ;; *) f="${CURSOR_PROJECT_DIR:-${CLAUDE_PROJECT_DIR:-$PWD}}/$f" ;; esac
 [ -f "$f" ] || exit 0
 command -v vale >/dev/null 2>&1 || exit 0
@@ -47,6 +41,16 @@ while :; do
 done
 cd "$root" || exit 0
 rel="${f#"$root"/}"
+
+# Agent-instruction files address a model, not a reader: never prose-edited (doc-types.md §3).
+# Match below the root only: Claude Code keeps its worktrees in .claude/worktrees/.
+case "/$rel" in
+  */AGENTS.md|*/CLAUDE.md|*/CLAUDE.local.md|*/GEMINI.md|*/SKILL.md) exit 0 ;;
+  */copilot-instructions.md|*/.claude/*|*/.cursor/*) exit 0 ;;
+  */agents/*)   # agent definitions sit beside a plugin manifest; docs/agents/ is documentation
+    plugin="${f%/agents/*}"
+    { [ -d "$plugin/.claude-plugin" ] || [ -d "$plugin/.cursor-plugin" ]; } && exit 0 ;;
+esac
 
 # Two runs, errors first. A single run with --filter on the level would ignore the levels
 # .vale.ini sets itself. `ai-tells` is this plugin's style name before 0.5.0.
