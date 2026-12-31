@@ -6,21 +6,22 @@ A tell is a **default choice**: the phrasing that fits the widest range of reade
 
 Where a consuming repository's style guide conflicts with this file, **the repo wins**, as everywhere in this plugin.
 
-<!-- This file quotes the patterns it catalogues, so the ai-tells style is off for it (§7, quoted or discussed text). -->
+<!-- This file quotes the patterns it catalogues, so the plugin's Vale style is off for it (§7, quoted or discussed text). -->
 
-<!-- vale ai-tells = NO -->
+<!-- vale docs-editing = NO -->
 
 ## 0. How to apply the catalogue
 
 - **Strength decides whether one sighting is enough.** Patterns marked **strong** justify an edit on their own. Patterns marked **weak alone** are ordinary choices a person makes on purpose; act on one only when other tells share the passage. A **passage** is the paragraph, or the list or table, the pattern sits in.
 - **Restate; do not swap.** Replacing "delve into" with "dig into" keeps the sentence that asked for it. Find the fact the sentence carries and say that plainly. If there is no fact, cut the sentence.
+- **Test for filler: would the sentence fit any other product?** If it could move unchanged to another company, tool or page, it carries no fact about this one. Replace it with a mechanism, limit or example from the source, or cut it.
 - **Add no fact; drop no supported fact.** A rewrite keeps every supported claim and introduces no fact, name, number, date, quote or citation that the source or the user did not supply. The never-invent list in [claims-and-evidence.md](claims-and-evidence.md) §2 binds a humanising pass exactly as it binds drafting. If a sentence needs a detail you do not have, write a simpler sentence or ask.
 - **Drop nothing by accident.** Shape edits (breaking a triad, merging a closer into its paragraph, removing bold labels) are where claims quietly disappear. Compare before and after for every fact.
-- **Vale finds the words; judgment finds the shapes.** The `ai-tells` Vale style (`references/vale-styles/ai-tells/`) flags the phrasings below that a pattern can match without false positives: chatbot residue, tool markup, signposting, stock vocabulary, unsourced attribution, staged contrasts and dashes. The rest are found by reading. Structure (triads, closers, bold-label lists, uniform rhythm) has no deterministic check and is found by reading.
+- **Vale finds the words; judgment finds the shapes.** The `docs-editing` Vale style (`references/vale-styles/docs-editing/`) flags the phrasings below that a pattern can match with few false positives: chatbot residue, tool markup, signposting, question run-ups, stock vocabulary, unsourced attribution, trailing riders, staged contrasts and dashes. The rest are found by reading. Structure (triads, closers, bold-label lists, uniform rhythm) has no deterministic check and is found by reading.
 
 ## 1. Leftovers from the chat (strong)
 
-Text addressed to the person who prompted a model, not to the reader. Always a defect in a published page. Vale: `ai-tells.chatbot-residue` and `ai-tells.tool-markup` (error), for the phrasings with no ordinary documentation use. "Let me know if you have any questions" is also a human sign-off, so it is judged, not linted.
+Text addressed to the person who prompted a model, not to the reader. Always a defect in a published page. Vale: `docs-editing.chatbot-residue` and `docs-editing.tool-markup` (error), for the phrasings with no ordinary documentation use. "Let me know if you have any questions" is also a human sign-off, so it is judged, not linted.
 
 | Pattern | Example | Repair |
 |---|---|---|
@@ -31,7 +32,7 @@ Text addressed to the person who prompted a model, not to the reader. Always a d
 
 ## 2. Staging instead of stating (strong unless noted)
 
-The sentence performs importance instead of adding a fact. Vale: `ai-tells.signposting` (warning), `ai-tells.negation-contrast` (suggestion).
+The sentence performs importance instead of adding a fact. Vale: `docs-editing.signposting` and `docs-editing.question-runup` (warning), `docs-editing.negation-contrast` (suggestion).
 
 - **Signposting.** Announcing content instead of delivering it: "Let's dive in", "Here's the thing", "It's worth noting that", "In conclusion". Delete the announcement; the next sentence is the point. This overlaps the throat-clearing rule in [style-guide.md](style-guide.md) §2.
 - **Staged contrast.** "It's not X, it's Y", "This isn't just a tool", "more than just". It argues with an opponent nobody raised. State Y. *Weak alone* where a reader really does hold X: "`sync` is not a backup; it overwrites local changes" is a legitimate warning in reference docs.
@@ -41,12 +42,12 @@ The sentence performs importance instead of adding a fact. Vale: `ai-tells.signp
 
 ## 3. Inflation and borrowed authority (strong)
 
-Ordinary facts dressed as significant or expert-backed. Vale: `ai-tells.stock-vocabulary`, `ai-tells.vague-attribution` (both warnings).
+Ordinary facts dressed as significant or expert-backed. Vale: `docs-editing.stock-vocabulary`, `docs-editing.vague-attribution`, `docs-editing.ing-rider` (all warnings).
 
 - **Significance inflation.** "plays a pivotal role", "marks a turning point", "a testament to", "underscores the importance of". Say what the thing does and let the reader judge its importance.
 - **Stock vocabulary.** "delve", "tapestry", "realm", "landscape", "ever-evolving", "embark on", "harness the power", "unlock the potential", "game-changer". Restate per §0; a synonym is not a repair.
 - **Vague attribution.** "Experts say", "studies show", "it is widely believed", "teams report". This is a claims defect first: apply [claims-and-evidence.md](claims-and-evidence.md) §3. Cite the source or cut the claim; never soften it.
-- **Trailing "-ing" riders.** "…, highlighting its commitment to quality", "…, ensuring a seamless experience". The rider asserts a consequence nobody checked. Cut it, or make the consequence its own sentence with its evidence.
+- **Trailing "-ing" riders.** "…, highlighting its commitment to quality", "…, ensuring a seamless experience". The rider asserts a consequence nobody checked. Cut it, or make the consequence its own sentence with its evidence. A rider that states a real, checkable effect stays: "…, ensuring that the queue never exceeds 100 items".
 - **Avoiding "is" and "has"** (*weak alone*). "serves as", "stands as", "boasts", "features" where "is" or "has" is the plain verb. Use the plain verb.
 
 ## 4. Rhythm by rule (weak alone)
@@ -78,15 +79,15 @@ Formatting applied to every item rather than where it helps the reader scan. Pat
 - **An existing dash, in any pass except `humanize`** (copy-editing, drafting around existing text, review): leave it unless the author asked for dashes to go.
 - **An existing dash, in a `humanize` pass**: *weak alone*. Replace it where its passage carries other tells; otherwise keep it and list it under "left alone".
 
-**Vale reports, never blocks.** `ai-tells.em-dash` is a **suggestion**, so it never fails a `--minAlertLevel=error` CI gate. An author who wants dashes in one passage can silence the rule there:
+**Vale reports, never blocks.** `docs-editing.em-dash` is a **suggestion**, so it never fails a `--minAlertLevel=error` CI gate, and the prose-lint hook does not pass it to the assistant. An author who wants dashes in one passage can silence the rule there:
 
 ```markdown
-<!-- vale ai-tells.em-dash = NO -->
+<!-- vale docs-editing.em-dash = NO -->
 A sentence where the dash is deliberate — and stays.
-<!-- vale ai-tells.em-dash = YES -->
+<!-- vale docs-editing.em-dash = YES -->
 ```
 
-A repo that uses dashes throughout sets `ai-tells.em-dash = NO` in its `.vale.ini`. Unspaced en dashes in ranges (`2020–2026`, `pages 4–7`) are correct typography and are not flagged, and neither is a lone dash standing in a table cell as "none".
+A repo that uses dashes throughout sets `docs-editing.em-dash = NO` in its `.vale.ini`. Unspaced en dashes in ranges (`2020–2026`, `pages 4–7`) are correct typography and are not flagged, and neither is a lone dash standing in a table cell as "none".
 
 ## 7. When not to act
 
@@ -107,4 +108,4 @@ These patterns describe writing, not writers. Wikipedia's own catalogue calls th
 
 - Wikipedia, "[Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing)", maintained by WikiProject AI Cleanup; consulted 2026-09-24. The origin of the content, style, communication-with-the-user and markup categories used here.
 - W. Liang, M. Yuksekgonul, Y. Mao, E. Wu, J. Zou, "[GPT detectors are biased against non-native English writers](https://arxiv.org/abs/2304.02819)", *Patterns*, 2023.
-- The strength ranking (§0) and the edit-versus-report split follow an approach shared by the four English-prose humanising skills with the most GitHub stars on 2026-09-24: [blader/humanizer](https://github.com/blader/humanizer), [hardikpandya/stop-slop](https://github.com/hardikpandya/stop-slop), [petergyang/no-ai-slop](https://github.com/petergyang/no-ai-slop) and [conorbronsdon/avoid-ai-writing](https://github.com/conorbronsdon/avoid-ai-writing). This catalogue is written independently; no text is taken from them.
+- The strength ranking (§0) and the edit-versus-report split follow an approach shared by the four English-prose humanising skills with the most GitHub stars on 2026-09-24: [blader/humanizer](https://github.com/blader/humanizer), [hardikpandya/stop-slop](https://github.com/hardikpandya/stop-slop), [petergyang/no-ai-slop](https://github.com/petergyang/no-ai-slop) and [conorbronsdon/avoid-ai-writing](https://github.com/conorbronsdon/avoid-ai-writing). The filler test in §0 follows the "portability test" in `no-ai-slop`. This catalogue is written independently; no text is taken from them.

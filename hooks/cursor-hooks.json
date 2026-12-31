@@ -3,12 +3,15 @@
   "hooks": {
     "sessionStart": [
       {
-        "command": "bash hooks/session-start.sh"
+        "command": "bash hooks/session-start.sh",
+        "timeout": 10
       }
     ],
-    "afterFileEdit": [
+    "postToolUse": [
       {
-        "command": "bash hooks/prose-lint-on-save.sh"
+        "command": "bash hooks/prose-lint-on-save.sh",
+        "matcher": "Write|StrReplace",
+        "timeout": 30
       }
     ]
   }

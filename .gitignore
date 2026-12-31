@@ -33,3 +33,6 @@ docs/research/
 
 # Claude Code local project memory (machine-specific)
 CLAUDE.local.md
+
+# Eval runs (paid, local; see docs/testing.md)
+evals/results/

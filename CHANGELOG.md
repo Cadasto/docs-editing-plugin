@@ -6,6 +6,53 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-31
+
+Skills load for short pasted text, the prose-lint hook's alerts reach the assistant, page checks parse HTML instead of grepping it, and the Vale style has a name no other package uses.
+
+**Migration.** The Vale style `ai-tells` is now `docs-editing`. A repository set up with `/docs-lint-setup` before 0.5.0 keeps working; run `/docs-lint-setup` again to rename the directory, the `BasedOnStyles` entry, the rule lines and the inline comments. The hook and `/humanize` accept the old name in this release.
+
+### Added
+- Scripts: `scripts/page-check.py` lists on-page defects and invalid JSON-LD in built or fetched HTML.
+- Scripts: `scripts/compare-prose.py` lists the numbers, links, code, quotations and headings an edit lost or added.
+- References: Vale rules `question-runup`, `ing-rider`, `unsourced-outcome` (warning) and `open-placeholder` (error).
+- References: `ai-tells.md` adds a test for sentences that would fit any other product.
+- References: `claims-and-evidence.md` says how to report missing proof, with `[NEED: …]` slots on request only.
+- References: `seo-checklist.md` lists AI crawlers by purpose and states what Google says its AI features do not use.
+- Skills: `humanize` matches a writing sample if given one.
+- Skills: `docs-lint-setup` renames an `ai-tells` style from an earlier version.
+- Skills: `seo-audit` and `ai-seo` check which AI crawlers `robots.txt` blocks.
+- Skills: `seo-audit`, `ai-seo` and `seo-auditor` read the response status and `X-Robots-Tag` header of a live page before auditing it.
+- Tests: `tests/` covers the hooks, both scripts and the Vale style; `evals/` holds cases for `claude plugin eval`.
+- Validator: checks cited `scripts/` files and Vale rule names.
+
+### Changed
+- References: the Vale style `ai-tells` is renamed `docs-editing`, in `references/vale-styles/docs-editing/`.
+- References: `vale.ini` turns off `Google.Semicolons`, `Google.Contractions`, `write-good.E-Prime`, `write-good.Passive`, `proselint.Very` and `alex.ProfanityUnlikely`, and leaves `write-good.Weasel` at warning.
+- References: `seo-checklist.md` drops fixed title and description lengths, keeps Markdown twins out of the sitemap, and records the end of Google's FAQ rich results.
+- Skills: each `description` except `docs-lint-setup` names pasted or short text as in scope.
+- Skills: `copy-editing` and `humanize` return pasted text first with a note of at most three lines, and compare a file before and after the edit.
+- Skills: `copy-editing`, `marketing-copy`, `seo-audit` and `ai-seo` state the agent-instruction-file boundary.
+- Skills: `ai-seo` no longer presents `llms.txt` or Markdown twins as a way into Google.
+- Agents: `seo-auditor` uses `page-check.py`, and treats a missing `llms.txt` or twin as optional.
+- Hooks: the prose-lint hook reports errors and the plugin style's warnings only, ten at most, and skips agent-instruction files.
+- Hooks: the Cursor config uses `postToolUse` instead of `afterFileEdit`; run in the Cursor command-line agent, not in the desktop app.
+- Hooks: both configs set timeouts.
+- Validator: needs Python 3.11 or newer; `validate.sh` looks for one on `PATH`.
+- CI: runs on Python 3.11 and 3.x, and runs the tests.
+- Docs: `AGENTS.md` points to the component table in `README.md` instead of repeating it.
+
+### Fixed
+- Hooks: prose-lint alerts reach the assistant in Claude Code; before, they went only to the debug log.
+- Hooks: the prose-lint hook finds the Vale config from the edited file, and reports a Vale configuration error.
+- Hooks: `session-start.sh` looks at the project, not at the plugin's own directory.
+- Hooks: a plugin path containing spaces works.
+- Agents: `seo-auditor` allows the repository's own build command, which its audit steps already asked for.
+- Skills: the `docs-editing` routing table runs `vale` on the file instead of the whole tree.
+- Skills: the `.gitignore` recipe in `docs-lint-setup` keeps the vocabulary and the style tracked.
+- Skills: `docs-lint-setup` no longer says `${CLAUDE_PLUGIN_ROOT}` is unavailable to skills.
+- Skills: `seo-audit` and `seo-auditor` no longer miss a second `<h1>` on one line or report valid one-line JSON-LD as invalid.
+
 ## [0.4.1] - 2026-10-01
 
 A docs-only release: the README follows the sibling `go-coding` layout without the `Status` column, each `docs/` page names its reader, and statements that had drifted from the tree are corrected. No component changes.

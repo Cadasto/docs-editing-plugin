@@ -1,0 +1,10 @@
+# A question the writer answers in the next breath: "The result? Faster builds."
+# (references/ai-tells.md §2). Only the fixed noun openers are listed: a question heading or a
+# real FAQ question ("What does sync do?") is not a tell.
+extends: existence
+message: "Question run-up '%s': ask nothing, state the answer."
+level: warning
+ignorecase: true
+nonword: true
+tokens:
+  - '\b(?:the|and the) (?:result|outcome|upshot|payoff|catch|best part|kicker|takeaway)\?\s'

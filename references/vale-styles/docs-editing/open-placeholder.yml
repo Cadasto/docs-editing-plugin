@@ -1,0 +1,8 @@
+# A `[NEED: …]` slot marks proof the author still has to supply (references/
+# claims-and-evidence.md §3). Error level, so a page cannot ship with one open.
+extends: existence
+message: "Open placeholder '%s': supply the fact with its source, or cut the sentence."
+level: error
+nonword: true
+tokens:
+  - '\[NEED:[^\]\n]*\]'

@@ -1,0 +1,14 @@
+# Outcome claims and social proof that conversion copy invents (references/
+# claims-and-evidence.md §2). A warning, not an error: a measured, cited figure may match.
+extends: existence
+message: "Outcome claim '%s': put its source next to it, or state the mechanism instead."
+level: warning
+ignorecase: true
+nonword: true
+tokens:
+  - '\btrusted by (?:\w+ ){0,2}(?:teams|developers|engineers|companies|customers|users|organisations|organizations|thousands|millions|professionals|leaders)\b'
+  - '\bjoin (?:thousands|hundreds|millions) of\b'
+  - '\b(?:cuts?|reduces?|slash(?:es)?|boosts?|increases?|improves?|saves?) [^.;:!?\n]{1,40} by (?:up to |over |more than )?\d+(?:\.\d+)?\s?%'
+  - '\bup to \d+(?:\.\d+)?(?:\s?%|[x×]| times) (?:faster|slower|cheaper|better|more|less|fewer|smaller)\b'
+  - '\b\d+(?:\.\d+)?[x×] (?:faster|cheaper|better|more productive)\b'
+  - '\b(?:industry-leading|best-in-class|world-class|market-leading)\b'

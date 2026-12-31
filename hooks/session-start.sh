@@ -1,8 +1,14 @@
 #!/usr/bin/env bash
-# SessionStart hook (host-agnostic): print one docs-standards context line when a
-# documentation or content workspace is detected. Always exits 0 so the assistant reads
-# stdout and is never blocked.
+# SessionStart hook (host-agnostic): give the model one docs-standards context line when a
+# documentation or content workspace is detected. Always exits 0, so it never blocks.
 set -u
+
+# shellcheck source=hooks/lib.sh
+. "$(cd "$(dirname "$0")" && pwd)/lib.sh"
+
+# Cursor runs plugin hooks from the plugin's own directory, which has a docs/ tree and would
+# always match. Look at the project instead; with no project variable, use the current one.
+cd "${CURSOR_PROJECT_DIR:-${CLAUDE_PROJECT_DIR:-.}}" 2>/dev/null || exit 0
 
 is_docs_workspace() {
   # A generated docs site, or an opted-in prose-linting config.
@@ -24,7 +30,7 @@ is_docs_workspace() {
 }
 
 if is_docs_workspace; then
-  echo "› Docs/content workspace detected: docs-editing standards available. Claims must be traceable to a source (never invent statistics, testimonials or superlatives); pick one document kind per file; write no em dashes. Skills: /technical-writing · /copy-editing · /humanize · /marketing-copy · /seo-audit · /ai-seo · /docs-lint-setup. Agents: prose-reviewer · seo-auditor. Scope is human-facing prose; agent-instruction files (AGENTS.md, CLAUDE.md, rules) are read for conventions, never rewritten. Read the repo's own AGENTS.md/style guide first; it outranks these defaults."
+  emit_context SessionStart "Docs/content workspace detected: docs-editing standards available. Claims must be traceable to a source (never invent statistics, testimonials or superlatives); pick one document kind per file; write no em dashes. Load the matching skill before writing or editing prose, pasted text included: /technical-writing (new docs), /copy-editing (existing prose), /humanize (AI tells), /marketing-copy (page and launch copy), /seo-audit (search visibility), /ai-seo (llms.txt, AI citability), /docs-lint-setup (Vale). Agents: prose-reviewer, seo-auditor. Scope is human-facing prose; agent-instruction files (AGENTS.md, CLAUDE.md, rules) are read for conventions, never rewritten. Read the repo's own AGENTS.md/style guide first; it outranks these defaults."
 fi
 
 exit 0

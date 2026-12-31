@@ -36,7 +36,7 @@ Never use first-person plural ("we recommend") in reference docs; it hides who i
 - **Expand an acronym once**, at first use, then use the acronym: "Command Line Interface (CLI)".
 - **Spelling** follows the repo. These repos use **British spelling in prose** (`behaviour`, `initialise`, `licence` as noun) while **code identifiers, CLI flags, and cited API names keep their own spelling** (`color`, `initialize`, `--license`). Never "correct" an identifier.
 - **Oxford comma**: use it.
-- **No em dashes in prose you write.** Use a comma, a colon, parentheses or a new sentence. A human author's deliberate em dash stays; the full rule, including edits to existing text, is [ai-tells.md](ai-tells.md) §6. Vale: `ai-tells.em-dash`, a suggestion that never fails CI.
+- **No em dashes in prose you write.** Use a comma, a colon, parentheses or a new sentence. A human author's deliberate em dash stays; the full rule, including edits to existing text, is [ai-tells.md](ai-tells.md) §6. Vale: `docs-editing.em-dash`, a suggestion that never fails CI.
 - **Sentence case for headings.** Not Title Case. Proper nouns keep their capitals.
 - **No emoji in reference documentation.** Acceptable sparingly in changelogs or marketing if the repo already does it.
 

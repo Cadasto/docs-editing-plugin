@@ -1,6 +1,6 @@
 ---
 name: docs-editing
-description: Router for prose work ("improve these docs", "what should this document be?") or any request spanning technical-writing (new docs), copy-editing (tighten existing), humanize (AI tells), marketing-copy (landing and launch copy), seo-audit (search visibility), ai-seo (llms.txt, AI citability).
+description: Router for prose work, pasted text included. Load before saying what kind of document a text is or whether to split it ("improve these docs", "what should this document be?"), and for any request spanning technical-writing (new docs), copy-editing (tighten existing), humanize (AI tells), marketing-copy (landing and launch copy), seo-audit (search visibility), ai-seo (llms.txt, AI citability).
 allowed-tools: Read, Grep, Glob, Bash
 ---
 
@@ -8,7 +8,7 @@ allowed-tools: Read, Grep, Glob, Bash
 
 Route the prose task to the standard that owns it. This skill is a router, not a style guide.
 
-> **`references/…` paths resolve from the plugin root** (beside `skills/`, two levels up, not under this skill): `${CLAUDE_PLUGIN_ROOT}/references/…` on Claude Code, `../../references/…` relative, or Glob for the installed copy.
+> **`references/…` and `scripts/…` paths resolve from the plugin root**, two levels up from this skill, not under it: `${CLAUDE_PLUGIN_ROOT}/references/…` on Claude Code, `../../references/…` relative, or Glob for the installed copy.
 
 Three principles drive every route:
 
@@ -21,16 +21,18 @@ Three principles drive every route:
 | The task | Run now (deterministic) | Skill that owns it |
 |---|---|---|
 | Write new docs: README, guide, reference, tutorial | `vale` on the result | `technical-writing` |
-| Tighten, review, or restructure existing prose | `vale .` on the file | `copy-editing` |
-| Remove AI tells, "humanize", "this reads like ChatGPT" | `vale` with the `ai-tells` style | `humanize` |
-| Landing page, feature page, positioning, announcement | `vale .` | `marketing-copy` |
-| Titles, metadata, headings, links, sitemap, crawlability | fetch the **published** page | `seo-audit` |
-| `llms.txt`, structured data, Markdown twins, citability | fetch the published page | `ai-seo` |
+| Tighten, review, or restructure existing prose | `vale "<file>"` | `copy-editing` |
+| Remove AI tells, "humanize", "this reads like ChatGPT" | `vale` with the `docs-editing` style | `humanize` |
+| Landing page, feature page, positioning, announcement | `vale "<file>"` | `marketing-copy` |
+| Titles, metadata, headings, links, sitemap, crawlability | `scripts/page-check.py` on the **published** page | `seo-audit` |
+| `llms.txt`, structured data, Markdown twins, AI crawler access | `scripts/page-check.py` on the published page | `ai-seo` |
 | Set up prose linting in a repo | none | `/docs-lint-setup` |
 | Which document kind is this? | none | this skill → `references/doc-types.md` |
 | May I write this claim? | none | this skill → `references/claims-and-evidence.md` |
-| Is this AI slop? Which patterns give it away? | `vale` with the `ai-tells` style | `humanize --report-only` → `references/ai-tells.md` |
-| Sentence-level style, voice, person, headings | `vale .` | `references/style-guide.md` |
+| Is this AI slop? Which patterns give it away? | `vale` with the `docs-editing` style | `humanize --report-only` → `references/ai-tells.md` |
+| Sentence-level style, voice, person, headings | `vale "<file>"` | `references/style-guide.md` |
+
+Load the owning skill for short pasted text too. A one-paragraph request is where an unsourced claim slips through, because it does not feel like a documentation task.
 
 ## Read the repo's own rules first
 

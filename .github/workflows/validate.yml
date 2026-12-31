@@ -8,14 +8,24 @@ on:
 jobs:
   validate:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # 3.11 is the oldest version the scripts support; 3.x is the current one.
+        python-version: ['3.11', '3.x']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.x'
+          python-version: ${{ matrix.python-version }}
       # CI is strict and deterministic: Python is guaranteed here, so run the
       # validator directly (the scripts/validate.sh graceful skip is for local use).
       - run: python3 scripts/validate.py
       # The hook scripts are shipped content; a syntax error in one would only surface
       # at session start on a user's machine.
-      - run: bash -n hooks/session-start.sh && bash -n hooks/prose-lint-on-save.sh
+      - run: for f in hooks/*.sh; do bash -n "$f" || exit 1; done
+      # REQUIRE_VALE turns a missing Vale into a failure instead of a skip. The tests
+      # run it from the pinned Docker image, which the runner can pull.
+      - run: python3 -m unittest discover -s tests -v
+        env:
+          REQUIRE_VALE: '1'

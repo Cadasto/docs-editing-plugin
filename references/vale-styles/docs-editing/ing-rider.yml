@@ -1,0 +1,10 @@
+# A trailing clause that tells the reader what a fact means: "…, highlighting our commitment
+# to quality" (references/ai-tells.md §3). "ensuring", "reflecting" and "allowing" are left to
+# judgement: they also introduce real consequences.
+extends: existence
+message: "Trailing rider '%s': cut it, or give the consequence its own sentence and evidence."
+level: warning
+ignorecase: true
+nonword: true
+tokens:
+  - ',\s(?:thereby |further |thus )?(?:highlighting|underscoring|showcasing|cementing|solidifying)\b'

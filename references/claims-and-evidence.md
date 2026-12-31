@@ -19,7 +19,7 @@ Classify every factual assertion before writing it. The class determines what is
 
 ## 2. Never invent
 
-Never originate any of the following. If the user supplies them, use them as given and attribute them; if they are absent, the copy must work without them.
+Never originate any of the following. If the user supplies them, use them as given and attribute them; if they are absent, the copy must work without them (§3 says how to name what is missing). Vale's `docs-editing.unsourced-outcome` rule flags the most common phrasings as a warning; it cannot tell a cited figure from an invented one, so each hit still needs reading.
 
 - **Numbers**: percentages, benchmarks, user/customer/download counts, uptime figures, time-to-value, "N× faster".
 - **Social proof**: testimonials, quotes, named customers, logos, star ratings, review counts, awards, analyst placements.
@@ -43,6 +43,12 @@ The repair is not a weaker verb. It is to **replace the invented outcome with th
 > ✅ "Flags silently-swallowed errors, goroutine leaks, and context misuse: the classes `go vet` and `golangci-lint` do not cover."
 
 The mechanism is checkable, specific, and more persuasive to a technical reader than a number they will assume was fabricated.
+
+### Naming the proof that is missing
+
+Copy ships complete without the proof, so by default list what would make it stronger **after** the copy, not inside it: "A measured restore time would let this section make a speed claim."
+
+Only when the author asks for slots to fill, mark each one inline as `[NEED: what is missing and where it would come from]`. Never fill a slot with a plausible example. Vale's `docs-editing.open-placeholder` rule reports an open slot as an error, so a page cannot pass a lint gate with one in it.
 
 ## 4. Status vocabulary
 
@@ -71,4 +77,4 @@ Where a repository names an authoritative source for its domain facts (a specifi
 
 ## 8. Review test
 
-For each factual sentence, ask: *if a hostile reader demanded the source, could I produce it in one step?* If not, cut the sentence or downgrade it to the mechanism. Applied consistently this removes most of a page's word count and improves it.
+For each factual sentence, ask: *if a hostile reader demanded the source, could I produce it in one step?* If not, cut the sentence or downgrade it to the mechanism. Then ask whether the sentence would fit any other product unchanged; if so, it is filler ([ai-tells.md](ai-tells.md) §0). Applied consistently this removes most of a page's word count and improves it.

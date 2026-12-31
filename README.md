@@ -1,7 +1,7 @@
 # Docs Editing Plugin
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.4.1-blue)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.5.0-blue)](CHANGELOG.md)
 [![Claude Code](https://img.shields.io/badge/Claude_Code-plugin-D97757?logo=anthropic&logoColor=white)](https://docs.claude.com/en/docs/claude-code/overview)
 [![Cursor](https://img.shields.io/badge/Cursor-plugin-000?logo=cursor&logoColor=white)](https://cursor.com)
 [![Keep a Changelog](https://img.shields.io/badge/Keep%20a%20Changelog-1.1.0-E05735)](CHANGELOG.md)
@@ -10,7 +10,7 @@ An AI plugin by **Cadasto B.V.** that teaches AI coding assistants documentation
 
 The plugin owns the prose and content layer, and one rule defines it: a claim that cannot be traced to a source does not ship ([how it decides](#how-it-decides)). It reads agent-instruction files (`AGENTS.md`, `CLAUDE.md`, rule files, skill and agent definitions) for a repository's conventions but never writes them. It does not review source code, and it leaves specification, requirement, and traceability authoring to the `sdd` plugin. Domain facts come from the target repository's named ground-truth source, never from the plugin.
 
-**Requirements.** A Claude Code or Cursor host. The plugin is pure Markdown + JSON, with no build step and no MCP server, and the skills apply the standards by judgment with no other tooling installed. To have the prose rules checked by a linter, install [Vale](https://vale.sh) and run `/docs-lint-setup` in your repository; until both are in place, the prose-lint hook stays silent. See [Host toolchain](docs/install.md#host-toolchain-optional-but-recommended) for install options.
+**Requirements.** A Claude Code or Cursor host. The plugin is Markdown and JSON plus two shell hooks and two small Python scripts, with no build step and no MCP server. The skills apply the standards by judgment with no other tooling installed; the scripts need Python 3.11 or newer, and without it the skills check by hand and say so. To have the prose rules checked by a linter, install [Vale](https://vale.sh) and run `/docs-lint-setup` in your repository; until both are in place, the prose-lint hook stays silent. See [Host toolchain](docs/install.md#host-toolchain-optional-but-recommended) for install options.
 
 ## Table of contents
 
@@ -28,10 +28,10 @@ The plugin owns the prose and content layer, and one rule defines it: a claim th
 - **Evidence before persuasion**: the skills that write or edit prose refuse to invent a statistic, testimonial, or superlative, and `/copy-editing` and `/marketing-copy` replace one they find with the observable mechanism, per [`references/claims-and-evidence.md`](references/claims-and-evidence.md).
 - **Writing and editing**: `/technical-writing` drafts new docs in one document kind, `/copy-editing` tightens existing prose under a stated contract, and `/humanize` removes AI tells.
 - **Marketing copy**: `/marketing-copy` writes pitch copy for technical readers without invented metrics or testimonials.
-- **Discoverability**: `/seo-audit` audits the published output for search engines; `/ai-seo` covers `llms.txt`, Markdown twins, and JSON-LD.
-- **Prose linting**: `/docs-lint-setup` scaffolds Vale with the `ai-tells` style, and the prose-lint hook reports Vale alerts after each Markdown edit without rewriting the file.
+- **Discoverability**: `/seo-audit` audits the published output for search engines; `/ai-seo` covers AI-crawler access, `llms.txt`, Markdown twins, and JSON-LD, and says which of them Google Search ignores.
+- **Prose linting**: `/docs-lint-setup` scaffolds Vale with the plugin's `docs-editing` style, and the prose-lint hook hands Vale errors and AI-tell warnings to the assistant after each Markdown edit, without rewriting the file.
 - **Review**: the report-only `prose-reviewer` and `seo-auditor` agents return ranked findings from an isolated context.
-- **Cursor parity**: Cursor gets the same skills, agents, and hooks, plus `rules/docs-editing-context.mdc` mirroring the router.
+- **Cursor parity**: Cursor gets the same skills, agents, and hook scripts, plus `rules/docs-editing-context.mdc` mirroring the router. The hooks were run in Cursor's command-line agent, not in its desktop app.
 
 ## Installation
 
@@ -55,22 +55,24 @@ See [docs/install.md](docs/install.md) for marketplace, local-development, updat
 | Skill `docs-editing` | Auto-invoked router: sends each prose task to the skill that owns it, and to the canonical rule in `references/`. |
 | Skill `/technical-writing` | Drafts new documentation in exactly one document kind. Reads the code before drafting and runs the commands it writes. |
 | Skill `/copy-editing` | Tightens existing prose. Settles the proofread, line-edit, or structural contract first, then works from large to small, starting with the claims pass. |
-| Skill `/humanize` | Removes AI tells from existing prose: signposting, staged contrasts, inflated significance, chatbot residue, decorative formatting. Restates without adding facts, keeps a human author's em dash where its passage has no other tell, and never judges authorship. |
+| Skill `/humanize` | Removes AI tells from existing prose: signposting, staged contrasts, inflated significance, chatbot residue, decorative formatting. Restates without adding facts, matches a writing sample if you give one, keeps a human author's em dash where its passage has no other tell, and never judges authorship. |
 | Skill `/marketing-copy` | Writes landing, feature, and announcement copy for technical readers, with the anti-fabrication guardrails applied before drafting. |
-| Skill `/seo-audit` | Audits the **published** output, technical and on-page: titles, descriptions, headings, canonicals, sitemap, redirects, orphans. |
-| Skill `/ai-seo` | Audits and improves citability by AI search: `llms.txt`, Markdown twins, validated JSON-LD, chunk-level self-containment. |
-| Skill `/docs-lint-setup` | Scaffolds `.vale.ini`, seeds the vocabulary, and adds the `ai-tells` style. Never overwrites an existing config unprompted. |
+| Skill `/seo-audit` | Audits the **published** output, technical and on-page: titles, descriptions, headings, canonicals, sitemap, redirects, orphans, `robots.txt`. |
+| Skill `/ai-seo` | Audits and improves citability by AI search: crawler access, `llms.txt`, Markdown twins, validated JSON-LD, sections that stand alone. |
+| Skill `/docs-lint-setup` | Scaffolds `.vale.ini`, seeds the vocabulary, and adds the `docs-editing` style; offers the rename in a repo set up before 0.5.0. Never overwrites an existing config unprompted. |
 | Agent `prose-reviewer` | Report-only review of what linters cannot see: unsourced claims, doc-kind bleed, stale inventories, terminology drift. Returns ranked findings. |
 | Agent `seo-auditor` | Report-only discoverability sweep over a docs tree or live site, with a mandatory coverage statement. |
-| Session-start hook | Detects a docs or content workspace and prints one standards line plus the skill and agent surface; dual-host. Stays silent in a repo with only a `README.md`. |
-| Prose-lint hook | After each Markdown edit, reports `vale` alerts for that file; dual-host. Advisory (it **never rewrites** the file) and opt-in: silent unless the repo carries its own `.vale.ini` (or `_vale.ini`). |
+| Session-start hook | Detects a docs or content workspace and gives the assistant one standards line plus the skill and agent surface; dual-host. Stays silent in a repo with only a `README.md`. |
+| Prose-lint hook | After each Markdown edit, gives the assistant up to ten `vale` errors and AI-tell warnings for that file; dual-host. Advisory (it **never rewrites** the file) and opt-in: silent unless the repo carries its own `.vale.ini` (or `_vale.ini`). Skips agent-instruction files. |
+| Script `page-check.py` | Parses built or fetched HTML and lists missing, repeated or duplicated page elements and invalid JSON-LD. Used by `/seo-audit`, `/ai-seo` and `seo-auditor`. |
+| Script `compare-prose.py` | Lists the numbers, links, code, quotations and headings an edit lost or added. Used by `/copy-editing` and `/humanize` on files. |
 | References | The canonical rules the skills, agents, and Cursor rule cite: [claims and evidence](references/claims-and-evidence.md), [house style](references/style-guide.md), [document kinds](references/doc-types.md), [AI tells](references/ai-tells.md), and the [SEO checklist](references/seo-checklist.md). |
-| Lint config `references/vale.ini` | The reference Vale config that `/docs-lint-setup` scaffolds from, with its `vocab-accept.txt` vocabulary seed and the `ai-tells` Vale style. |
+| Lint config `references/vale.ini` | The reference Vale config that `/docs-lint-setup` scaffolds from, with its `vocab-accept.txt` vocabulary seed and the `docs-editing` Vale style, which flags AI tells, unsourced outcome claims and open `[NEED: …]` placeholders. |
 | Cursor rule `docs-editing-context.mdc` | Markdown- and docs-scoped guidance mirroring the router for Cursor. |
 
-Neither agent's tool grant includes `Write` or `Edit`, but both include `Bash` for read-only commands (Vale for `prose-reviewer`; builds, greps, and fetches for `seo-auditor`), so report-only is a contract their bodies keep rather than a sandbox that enforces it.
+Neither agent's tool grant includes `Write` or `Edit`, but both include `Bash` for read-only commands (Vale for `prose-reviewer`; builds, page checks, and fetches for `seo-auditor`), so report-only is a contract their bodies keep rather than a sandbox that enforces it.
 
-The guidance draws on [Diátaxis](https://diataxis.fr) for document kinds, [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org) for changelogs, [Vale](https://vale.sh) with the `Google`, `write-good`, `alex`, and `proselint` style packages for prose style, the [llms.txt proposal](https://llmstxt.org) for AI citability, and Wikipedia's [Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing) for AI tells.
+The guidance draws on [Diátaxis](https://diataxis.fr) for document kinds, [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org) for changelogs, [Vale](https://vale.sh) with the `Google`, `write-good`, `alex`, and `proselint` style packages for prose style, the [llms.txt proposal](https://llmstxt.org) for `llms.txt`, Google's [guide to its generative AI features](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) for what search does and does not need, and Wikipedia's [Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing) for AI tells.
 
 ## How it decides
 
@@ -96,9 +98,10 @@ The plugin has no build step. Validate locally:
 ```bash
 ./scripts/validate.sh        # manifests, parity, frontmatter, references, links, tool grants, doc sync
 claude plugin validate .     # manifest + component structure
+python3 -m unittest discover -s tests    # hooks, scripts, Vale style
 ```
 
-Beyond the checks shared with the sibling Cadasto plugins, the validator enforces four invariants specific to this plugin: reference resolution, Markdown links and anchors, tool grants, and doc sync. The [Validation section of docs/testing.md](docs/testing.md#validation) defines each one and the drift it guards against.
+Beyond the checks shared with the sibling Cadasto plugins, the validator enforces five invariants specific to this plugin: reference and script citations, Vale rule names, Markdown links and anchors, tool grants, and doc sync. The [Validation section of docs/testing.md](docs/testing.md#validation) defines each one and the drift it guards against. [Evals](docs/testing.md#evals) measure whether the skills load and what they change; they call a model and cost money, so CI does not run them.
 
 ## Documentation
 

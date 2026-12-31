@@ -19,7 +19,11 @@ Plugin-specific invariants (the drift classes this repo is actually exposed to):
     exists. The bundled ``references/`` sits at the plugin root, but a reader resolves a
     bare ``references/x.md`` inside ``skills/<name>/SKILL.md`` relative to the *skill*
     directory, so a typo or a moved file fails silently at load time and the agent
-    improvises rules instead of grounding in them.
+    improvises rules instead of grounding in them. ``scripts/<file>`` citations are checked
+    the same way.
+  * VALE RULE NAMES -- every ``docs-editing.<rule>`` named anywhere is a file in the shipped
+    style, and the style's pre-0.5.0 name is gone. Vale ignores an unknown rule name silently,
+    so a stale one stops applying without a warning.
   * MARKDOWN LINKS -- every *relative* link in every ``.md``/``.mdc`` file resolves, and
     every ``#anchor`` it targets exists as a heading in the destination. Internal link rot
     is the failure this plugin tells other repos to fix, so leaving it unchecked here would
@@ -43,6 +47,11 @@ import os
 import re
 import sys
 from pathlib import Path
+
+if sys.version_info < (3, 11):
+    sys.stderr.write(f"scripts/validate.py needs Python 3.11 or newer; this is Python "
+                     f"{sys.version.split()[0]} ({sys.executable})\n")
+    sys.exit(2)
 
 ROOT = Path(__file__).resolve().parent.parent
 errors = []
@@ -231,6 +240,34 @@ def _component_bodies():
         _, body = split_frontmatter(agent_md.read_text())
         out.append((str(agent_md.relative_to(ROOT)), body))
     return out
+
+
+def validate_script_citations():
+    """Every `scripts/<file>` a component names must exist. Unlike references, these are cited
+    inside shell fences, so code is not stripped here."""
+    for rel, body in _component_bodies():
+        for cited in sorted(set(re.findall(r"scripts/([a-z0-9-]+\.(?:py|sh))", body))):
+            if not (ROOT / "scripts" / cited).is_file():
+                err(f"{rel}: cites 'scripts/{cited}' which does not exist")
+
+
+def validate_vale_rule_names():
+    """Vale ignores an unknown rule name without a warning, so check the names here. The
+    changelog is history and keeps the old ones."""
+    rules = {p.stem for p in (ROOT / "references" / "vale-styles" / "docs-editing").glob("*.yml")}
+    if not rules:
+        err("references/vale-styles/docs-editing: no rules found")
+    files = [ROOT / "README.md", ROOT / "AGENTS.md"]
+    for sub in ("skills", "agents", "rules", "references", "hooks", "docs"):
+        files += [p for p in (ROOT / sub).rglob("*")
+                  if p.suffix in {".md", ".mdc", ".ini", ".yml", ".sh"}
+                  and not {"plans", "research"} & set(p.relative_to(ROOT).parts)]
+    for path in sorted(files):
+        rel, text = path.relative_to(ROOT), path.read_text()
+        for name in sorted(set(re.findall(r"\bdocs-editing\.([a-z][a-z-]+)", text)) - rules):
+            err(f"{rel}: names Vale rule 'docs-editing.{name}', which the style does not have")
+        for old in sorted(set(re.findall(r"vale-styles/ai-tells|\bai-tells\.(?!md\b)[a-z][a-z-]+", text))):
+            err(f"{rel}: uses '{old}'; the style is named 'docs-editing' since 0.5.0")
 
 
 def validate_reference_citations():
@@ -496,6 +533,8 @@ def main():
     validate_md_components("commands", require_name=False)
     validate_rules()
     validate_reference_citations()
+    validate_script_citations()
+    validate_vale_rule_names()
     validate_markdown_links()
     validate_tool_grants()
     validate_doc_sync()
@@ -509,5 +548,6 @@ if __name__ == "__main__":
             print(f"  - {e}")
         sys.exit(1)
     print("OK: manifests, dual-host parity, component paths, kebab-case names, hook configs "
-          "and scripts, skills, agents, rules, reference citations, markdown links/anchors, "
+          "and scripts, skills, agents, rules, reference and script citations, Vale rule names, "
+          "markdown links/anchors, "
           "tool grants, and doc sync are valid")
