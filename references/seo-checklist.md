@@ -24,6 +24,7 @@ Verify against the **published output**, not the source. A statically generated 
 ## 2. Structure and crawlability
 
 - **`robots.txt`**: present, does not block assets the page needs to render, references the sitemap, and takes a deliberate position on AI crawlers (below).
+- **`noindex`**: only where intended. It can sit in a robots `<meta>` or in an [`X-Robots-Tag` response header](https://developers.google.com/search/docs/crawling-indexing/block-indexing), which the HTML does not show, so read the headers too (`curl -sIL`).
 - **`sitemap.xml`**: generated, lists canonical URLs only, no redirects or `noindex` pages, referenced from `robots.txt`.
 - **URLs**: stable, lowercase, hyphenated, no session or tracking parameters in canonical form. A URL is a permanent promise; renaming one costs every inbound link unless redirected.
 - **Redirects**: every renamed or removed page has a `301`. Verify the chain resolves in one hop.
@@ -76,7 +77,7 @@ Content that can be extracted, attributed and checked is easier for a retrieval 
 
 Prefer checking the built artefact:
 
-- Run `scripts/page-check.py` over the build output or a fetched page. It parses the HTML; line-based `grep` misreads minified pages.
+- Run `scripts/page-check.py` over the build output or a fetched page (`curl -fsSL`, so that an error page is not audited). It parses the HTML; line-based `grep` misreads minified pages.
 - Fetch the published page and inspect the served HTML for the tags in §1.
 - Fetch `robots.txt`, `sitemap.xml`, and `llms.txt` and confirm they exist and agree with the nav.
 - Grep the build output for the assertions the build itself cannot make: a missing stylesheet target or a template-emitted link produces no warning in most generators.

@@ -4,7 +4,7 @@
 Usage:
   python3 page-check.py site/              every .html file under a build output directory
   python3 page-check.py a.html b.html      named files
-  curl -sL https://example.org/ | python3 page-check.py -      one fetched page
+  curl -fsSL https://example.org/ | python3 page-check.py -      one fetched page
 
 It parses the HTML, because line-based grep misreads minified pages: two <h1> on one line
 count as one, and one-line JSON-LD looks empty. It reads only: no network, no file writes.
@@ -112,7 +112,7 @@ def check_jsonld(blocks):
 
 def check_page(page):
     out = []
-    if any("noindex" in r or r == "none" for r in page.robots):
+    if any("noindex" in r or "none" in map(str.strip, r.split(",")) for r in page.robots):
         out.append("noindex: search engines are told to leave this page out")
     if not page.titles or not page.titles[0]:
         out.append("no <title>")
@@ -185,7 +185,7 @@ def main(argv):
                 print(f"same {label} on {len(names)} pages ({', '.join(names)}): {text!r}")
                 findings += 1
     print(f"Checked {len(sources)} page(s), {findings} finding(s). Not checked: wording, "
-          f"redirects, robots.txt, sitemap, orphan pages.")
+          f"response headers (status, X-Robots-Tag), redirects, robots.txt, sitemap, orphan pages.")
     return 1 if findings else 0
 
 

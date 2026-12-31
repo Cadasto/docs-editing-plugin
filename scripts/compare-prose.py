@@ -5,7 +5,7 @@ Usage: python3 compare-prose.py BEFORE.md AFTER.md
 
 An advisory list, not a verdict. A lost number is right when the edit cut an unsourced claim,
 and wrong when it fell out of a rewritten sentence; only the editor can tell which. It compares
-these literal items only, so it cannot see a changed meaning.
+these literal items only, so it cannot see a changed unit ("40 ms" to "40 s") or meaning.
 
 Exit code: 0 whether or not there are differences, 2 for a usage error.
 """
@@ -26,7 +26,10 @@ URL_RE = re.compile(r"https?://[^\s)>\]\"']+")
 HEADING_RE = re.compile(r"^#{1,6}[ \t]+(.+?)[ \t]*#*[ \t]*$", re.M)
 QUOTE_RE = re.compile(r"\"([^\"\n]{3,})\"|“([^”\n]{3,})”")
 BLOCKQUOTE_RE = re.compile(r"^>[ \t]?(.*\S)[ \t]*$", re.M)
-NUMBER_RE = re.compile(r"(?<![\w.])\d+(?:[.,:]\d+)*(?:[ \t]?%)?")
+# A number is any word with a digit in it, so v3.9, PHP8 and 40ms count. A minus sign belongs to
+# it unless a letter or digit comes first, as in 10-20 and UTF-8.
+WORD = r"[^\W_]*\d[^\W_]*"
+NUMBER_RE = re.compile(rf"(?<![^\W_])[-\u2212]?\.?{WORD}(?:[.,:]{WORD})*(?:[ \t]?%)?")
 
 
 def take(regex, text, pick):
@@ -45,7 +48,7 @@ def items(text):
     out["heading"] = Counter(m.group(1) for m in HEADING_RE.finditer(text))
     out["block quote line"] = Counter(m.group(1) for m in BLOCKQUOTE_RE.finditer(text))
     out["quotation"] = Counter((m.group(1) or m.group(2)).strip() for m in QUOTE_RE.finditer(text))
-    out["number"] = Counter(re.sub(r"\s", "", m.group(0)) for m in NUMBER_RE.finditer(text))
+    out["number"] = Counter(re.sub(r"\s", "", m.group(0)).replace("\u2212", "-") for m in NUMBER_RE.finditer(text))
     return out
 
 
@@ -74,9 +77,11 @@ def main(argv):
                 print(f"{label:5} {kind}: {shorten(text)}{times}")
                 differences += count
     if differences:
-        print(f"{differences} difference(s). Account for each one: intended, or restore it.")
+        print(f"{differences} difference(s). Account for each one: intended, or restore it. "
+              "Units and meaning were not checked.")
     else:
-        print("No numbers, links, code, quotations or headings were lost or added. Meaning was not checked.")
+        print("No numbers, links, code, quotations or headings were lost or added. "
+              "Units and meaning were not checked.")
     return 0
 
 

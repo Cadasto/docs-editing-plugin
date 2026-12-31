@@ -39,7 +39,7 @@ printf 'StylesPath = %s\nMinAlertLevel = suggestion\n[*.{md,mdx,markdown,txt}]\n
 vale --config="$tmp/vale.ini" "<file>"
 ```
 
-A filter that matches no rule also prints nothing, so check that the style is in `BasedOnStyles` before you call a silent run clean. For a file, copy the original into that temporary directory before the first edit; step 4 compares against it. A short pasted text can be read against the catalogue without Vale; a longer one goes to a `.md` file in the temporary directory, never into the repo. If Vale is not installed, say so and work from the catalogue by hand; never report a clean run you did not observe.
+A filter that matches no rule also prints nothing, so check that the style is in `BasedOnStyles` before you call a silent run clean. For a file, copy the original to a temporary directory (`mktemp -d`) before the first edit; step 4 compares against it. A short pasted text can be read against the catalogue without Vale; a longer one goes to a `.md` file in a temporary directory, never into the repo. If Vale is not installed, say so and work from the catalogue by hand; never report a clean run you did not observe.
 
 ## 2 · Mark the tells
 
@@ -65,7 +65,7 @@ Apply the strength rule and the definition of a passage (catalogue §0), then dr
    python3 "${CLAUDE_PLUGIN_ROOT}/scripts/compare-prose.py" "<copy from step 1>" "<file>"
    ```
 
-   Account for each line as intended, or restore it. The script sees numbers, links, code, quotations and headings, not meaning. It needs Python 3.11 or newer; without it, say so and compare by hand.
+   Account for each line as intended, or restore it. The script sees numbers, links, code, quotations and headings, not units or meaning. It needs Python 3.11 or newer; without it, say so and compare by hand.
 
 ## 5 · Report
 

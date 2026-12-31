@@ -74,7 +74,7 @@ vale "<file>"
 python3 "${CLAUDE_PLUGIN_ROOT}/scripts/compare-prose.py" "<copy from step 1>" "<file>"
 ```
 
-`compare-prose.py` lists the numbers, links, code, quotations and headings the edit lost or added. It is a list, not a verdict: account for each line as intended, or restore it. It cannot see a changed meaning, so read for that too. Without Python 3.11 or newer, say so and compare by hand. Do not claim the prose is clean without having run Vale. Markdown mechanics (pass 6) have no shipped linter; check them by eye.
+`compare-prose.py` lists the numbers, links, code, quotations and headings the edit lost or added. It is a list, not a verdict: account for each line as intended, or restore it. It cannot see a changed unit or meaning, so read for those too. Without Python 3.11 or newer, say so and compare by hand. Do not claim the prose is clean without having run Vale. Markdown mechanics (pass 6) have no shipped linter; check them by eye.
 
 ## 5 · Report
 

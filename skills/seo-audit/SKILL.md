@@ -39,10 +39,13 @@ Run the bundled checker over the build output, or over a fetched page:
 
 ```bash
 python3 "${CLAUDE_PLUGIN_ROOT}/scripts/page-check.py" site/
-curl -sL https://example.org/page/ | python3 "${CLAUDE_PLUGIN_ROOT}/scripts/page-check.py" -
+curl -sIL https://example.org/page/      # status, redirects, X-Robots-Tag
+curl -fsSL https://example.org/page/ | python3 "${CLAUDE_PLUGIN_ROOT}/scripts/page-check.py" -
 ```
 
-It reports missing, repeated and duplicated elements, `noindex`, heading jumps, missing `alt`, vague link text and invalid JSON-LD. Do not replace it with `grep`, which misreads minified pages. It needs Python 3.11 or newer; without it, say so and inspect a sample by hand. Whether a title is specific or a description fits the page is your judgment.
+For a live page, read the headers first. Audit only a page that answers `200`: `-f` stops an error page from being audited as if it were the real one. An `X-Robots-Tag: noindex` header keeps a page out of search as a robots `<meta>` does, and nothing in the HTML shows it.
+
+The checker reports missing, repeated and duplicated elements, `noindex`, heading jumps, missing `alt`, vague link text and invalid JSON-LD. Do not replace it with `grep`, which misreads minified pages. It needs Python 3.11 or newer; without it, say so and inspect a sample by hand. Whether a title is specific or a description fits the page is your judgment.
 
 **Pass B: structure and crawlability** (§2). `robots.txt` present, not blocking render-critical assets, naming the sitemap, and which AI crawlers it blocks (search and training agents are separate choices). `sitemap.xml` generated, canonical URLs only, no redirected or `noindex` entries. URLs stable, lowercase, hyphenated. Renamed and removed pages have single-hop `301`s. **No orphans**: every page reachable from the nav or an in-body link. A useful 404.
 

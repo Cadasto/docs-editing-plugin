@@ -34,6 +34,15 @@ class PageCheck(unittest.TestCase):
                      "without an alt", "'Click here'", "JSON-LD block 1 is invalid"):
             self.assertIn(text, done.stdout)
 
+    def test_robots_values_are_read_one_by_one(self):
+        for value, hidden in (("none", True), ("none, noarchive", True), ("nofollow,NoIndex", True),
+                              ("index, follow", False), ("max-image-preview:none", False)):
+            page = GOOD.replace("<head>", f'<head><meta name="robots" content="{value}">')
+            self.assertEqual("noindex:" in run("page-check.py", "-", stdin=page).stdout, hidden, value)
+
+    def test_says_that_response_headers_were_not_checked(self):
+        self.assertIn("X-Robots-Tag", run("page-check.py", "-", stdin=GOOD).stdout)
+
     def test_duplicates_across_a_directory(self):
         with tempfile.TemporaryDirectory() as tmp:
             for name in ("a.html", "b.html"):
@@ -63,6 +72,20 @@ class CompareProse(unittest.TestCase):
         for text in ("lost  number: 1,204", "lost  number: 42", "added number: 43", "lost  inline code: acme sync",
                      "lost  link: log.md", "lost  quotation: leave it alone", "lost  code block:"):
             self.assertIn(text, out)
+
+    def test_changed_numbers_are_seen(self):
+        for before, after in (("v3.9", "v3.2"), ("-20", "20"), ("\u221220", "20"), ("PHP8.1", "PHP8.2"), ("40ms", "40s"),
+                              ("x86", "x64"), (".5", ".7"), ("10-20", "10-30"), ("20 %", "20"), ("2.0-rc1", "2.0-rc2")):
+            out = self.compare(f"Use {before} here.\n", f"Use {after} here.\n")
+            self.assertIn("lost  number", out, before)
+
+    def test_same_number_in_other_markup_is_no_change(self):
+        for before, after in (("_20_ files", "20 files"), ("**-20** C", "\u221220 C"), ("10-20", "10\u201320"), ("v3.9.", "v3.9,")):
+            self.assertIn("No numbers", self.compare(f"See {before} now\n", f"See {after} now\n"), before)
+
+    def test_says_that_units_were_not_compared(self):
+        self.assertIn("Units", self.compare("It took 40 ms.\n", "It took 40 s.\n"))
+        self.assertIn("Units", self.compare("It took 40 ms.\n", "It took 41 s.\n"))
 
     def test_reworded_text_with_the_same_facts(self):
         self.assertIn("No numbers", self.compare("In order to sync 5 files, run `x`.\n", "To sync 5 files, run `x`.\n"))
