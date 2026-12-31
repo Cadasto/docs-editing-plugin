@@ -1,6 +1,6 @@
 # Installing the Docs Editing Plugin
 
-This page is for anyone installing, updating, or loading a working copy of the plugin on [Claude Code](https://docs.claude.com/en/docs/claude-code/plugins) (`.claude-plugin/`) or [Cursor](https://cursor.com/docs/plugins) (`.cursor-plugin/`), and for setting up the optional Vale toolchain. Both hosts share the skill, agent, and reference content; only the manifests, the hook configs, and the Cursor-only rule in `rules/` differ. The plugin is Markdown and JSON plus shell hooks and two Python scripts, with no build step and **no MCP server** to wire up.
+This page is for anyone installing, updating, or loading a working copy of the plugin on [Claude Code](https://docs.claude.com/en/docs/claude-code/plugins) (`.claude-plugin/`) or [Cursor](https://docs.grok.com/build/agents-window/plugins) (`.cursor-plugin/`), and for setting up the optional Vale toolchain. Both hosts share the skill, agent, and reference content; only the manifests, the hook configs, and the Cursor-only rule in `rules/` differ. The plugin is Markdown and JSON plus shell hooks and two Python scripts, with no build step and **no MCP server** to wire up.
 
 ## Claude Code
 
@@ -47,7 +47,7 @@ Restart the session for an update to take effect.
 
 Add this repository as a plugin (Cursor **Settings → Plugins**, via Git URL or local path). The repo root contains `.cursor-plugin/plugin.json`, which declares the `skills`, `agents`, `rules`, and `hooks` paths. After changing content locally, reload or reinstall the plugin so Cursor picks it up.
 
-> The Cursor hook wiring uses the `sessionStart` and `postToolUse` events, because [Cursor's hook documentation](https://cursor.com/docs/hooks) lets those two return `additional_context` to the model. It follows that documentation and **has not been tested in Cursor**. If your version differs, adjust `hooks/cursor-hooks.json` and the path extraction in `hooks/prose-lint-on-save.sh`.
+> The Cursor hook wiring uses the `sessionStart` and `postToolUse` events, because [Cursor's hook documentation](https://docs.grok.com/build/agents-window/hooks) lets those two return `additional_context` to the model. Both hooks were run in the Cursor command-line agent 2026.12.02 on macOS, and the model quoted their output. They have **not been run in the Cursor desktop app**. If your version names its edit tool or the file path differently, adjust the `matcher` in `hooks/cursor-hooks.json` and the path extraction in `hooks/prose-lint-on-save.sh`.
 
 ## Host toolchain (optional but recommended)
 
@@ -82,6 +82,6 @@ The two scripts in `scripts/` (`page-check.py`, `compare-prose.py`) need **Pytho
 Two host-agnostic hooks ship (Claude `hooks/hooks.json`, Cursor `hooks/cursor-hooks.json`):
 
 - **`session-start.sh`**: on session start, detects a docs/content workspace (a generated-site config, a prose-linter config, or a `docs/`, `pages/`, or `content/` tree containing Markdown) and gives the assistant one context line plus the available skill and agent surface. A bare `README.md` deliberately does not count, or the hook would fire in every repository.
-- **`prose-lint-on-save.sh`**: after an edit to a `.md`, `.mdx`, or `.markdown` file (Claude `PostToolUse` on `Write`/`Edit`; Cursor `postToolUse` on `Write`), runs `vale` on that one file and gives the assistant the errors, plus the `docs-editing` style's warnings. Suggestions are left out, because an assistant told about every dash tends to edit the author's sentence.
+- **`prose-lint-on-save.sh`**: after an edit to a `.md`, `.mdx`, or `.markdown` file (Claude `PostToolUse` on `Write`/`Edit`; Cursor `postToolUse` on `Write`/`StrReplace`), runs `vale` on that one file and gives the assistant the errors, plus the `docs-editing` style's warnings. Suggestions are left out, because an assistant told about every dash tends to edit the author's sentence.
 
-  The hook is **advisory and never rewrites the file**: prose cannot be formatted mechanically the way source code can, so an auto-fixing save hook would silently edit an author's voice. It is also **opt-in**, running only when the repository carries its own `.vale.ini` (or `_vale.ini`), so a repo that has not asked for prose linting sees nothing. It skips agent-instruction files such as `AGENTS.md` and `SKILL.md`. If Vale itself fails, usually because `vale sync` has not been run, it says so. Its output is capped at ten alerts, and it always exits 0, so it never blocks an edit.
+  The hook is **advisory and never rewrites the file**: prose cannot be formatted mechanically the way source code can, so an auto-fixing save hook would silently edit an author's voice. It is also **opt-in**, running only when the repository carries its own `.vale.ini` (or `_vale.ini`), so a repo that has not asked for prose linting sees nothing. It skips agent-instruction files: `AGENTS.md`, `CLAUDE.md`, `SKILL.md`, anything in the repository's `.claude/` or `.cursor/`, and an `agents/` directory beside a plugin manifest. If Vale itself fails, usually because `vale sync` has not been run, it says so. Its output is capped at ten alerts, and it always exits 0, so it never blocks an edit.

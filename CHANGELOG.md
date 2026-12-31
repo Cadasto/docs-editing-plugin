@@ -22,6 +22,7 @@ Skills load for short pasted text, the prose-lint hook's alerts reach the assist
 - Skills: `humanize` matches a writing sample if given one.
 - Skills: `docs-lint-setup` renames an `ai-tells` style from an earlier version.
 - Skills: `seo-audit` and `ai-seo` check which AI crawlers `robots.txt` blocks.
+- Skills: `seo-audit`, `ai-seo` and `seo-auditor` read the response status and `X-Robots-Tag` header of a live page before auditing it.
 - Tests: `tests/` covers the hooks, both scripts and the Vale style; `evals/` holds cases for `claude plugin eval`.
 - Validator: checks cited `scripts/` files and Vale rule names.
 
@@ -29,13 +30,13 @@ Skills load for short pasted text, the prose-lint hook's alerts reach the assist
 - References: the Vale style `ai-tells` is renamed `docs-editing`, in `references/vale-styles/docs-editing/`.
 - References: `vale.ini` turns off `Google.Semicolons`, `Google.Contractions`, `write-good.E-Prime`, `write-good.Passive`, `proselint.Very` and `alex.ProfanityUnlikely`, and leaves `write-good.Weasel` at warning.
 - References: `seo-checklist.md` drops fixed title and description lengths, keeps Markdown twins out of the sitemap, and records the end of Google's FAQ rich results.
-- Skills: each worker `description` except `docs-lint-setup` and `ai-seo` names pasted or short text as in scope.
+- Skills: each `description` except `docs-lint-setup` names pasted or short text as in scope.
 - Skills: `copy-editing` and `humanize` return pasted text first with a note of at most three lines, and compare a file before and after the edit.
 - Skills: `copy-editing`, `marketing-copy`, `seo-audit` and `ai-seo` state the agent-instruction-file boundary.
 - Skills: `ai-seo` no longer presents `llms.txt` or Markdown twins as a way into Google.
 - Agents: `seo-auditor` uses `page-check.py`, and treats a missing `llms.txt` or twin as optional.
 - Hooks: the prose-lint hook reports errors and the plugin style's warnings only, ten at most, and skips agent-instruction files.
-- Hooks: the Cursor config uses `postToolUse` instead of `afterFileEdit`; untested in Cursor.
+- Hooks: the Cursor config uses `postToolUse` instead of `afterFileEdit`; run in the Cursor command-line agent, not in the desktop app.
 - Hooks: both configs set timeouts.
 - Validator: needs Python 3.11 or newer; `validate.sh` looks for one on `PATH`.
 - CI: runs on Python 3.11 and 3.x, and runs the tests.
@@ -46,6 +47,8 @@ Skills load for short pasted text, the prose-lint hook's alerts reach the assist
 - Hooks: the prose-lint hook finds the Vale config from the edited file, and reports a Vale configuration error.
 - Hooks: `session-start.sh` looks at the project, not at the plugin's own directory.
 - Hooks: a plugin path containing spaces works.
+- Agents: `seo-auditor` allows the repository's own build command, which its audit steps already asked for.
+- Skills: the `docs-editing` routing table runs `vale` on the file instead of the whole tree.
 - Skills: the `.gitignore` recipe in `docs-lint-setup` keeps the vocabulary and the style tracked.
 - Skills: `docs-lint-setup` no longer says `${CLAUDE_PLUGIN_ROOT}` is unavailable to skills.
 - Skills: `seo-audit` and `seo-auditor` no longer miss a second `<h1>` on one line or report valid one-line JSON-LD as invalid.

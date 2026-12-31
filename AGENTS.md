@@ -141,7 +141,8 @@ When adding or renaming a component, update in lockstep: the **router's routing 
 
 - **Plain hook output can print and never reach the model.** Claude Code adds plain stdout to the context for `SessionStart` but not for `PostToolUse`, which needs `hookSpecificOutput.additionalContext`. Use `emit_context` from `hooks/lib.sh`, and test by asking the model to quote the alert.
 - **The prose-lint hook must never rewrite a file.** An auto-fixing hook would silently edit an author's voice. It reports, exits 0, and runs only where the repo has its own Vale config. Do not add a `--fix` mode.
-- **The Cursor hook wiring follows Cursor's documentation and is unverified.** `afterFileEdit` documents no way to return context, hence `postToolUse`. Say "unverified" until someone runs it in Cursor.
+- **The Cursor hooks have run in Cursor's command-line agent (2026.12.02, macOS), not in the desktop app.** `afterFileEdit` documents no way to return context, hence `postToolUse`. The path arrives as `tool_input.file_path`, although the tool's own parameter is `path`; an in-place edit arrived as `Write`, and the desktop app's code (3.37.9) also names it `StrReplace`.
+- **Match skipped files below the repository root, never on the absolute path.** Claude Code keeps worktrees in `.claude/worktrees/`, so `*/.claude/*` on an absolute path silences the hook in every one.
 - **Cursor runs a plugin hook from the plugin's own directory.** Keep its commands relative to that (`bash hooks/session-start.sh`), never `${CLAUDE_PLUGIN_ROOT}`. That directory has a `docs/` tree and would always match, so `session-start.sh` looks at `CURSOR_PROJECT_DIR` / `CLAUDE_PROJECT_DIR`.
 - **Hook timeouts are in seconds**, not milliseconds. Keep both hook configs in step.
 

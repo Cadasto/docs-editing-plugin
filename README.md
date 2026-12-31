@@ -31,7 +31,7 @@ The plugin owns the prose and content layer, and one rule defines it: a claim th
 - **Discoverability**: `/seo-audit` audits the published output for search engines; `/ai-seo` covers AI-crawler access, `llms.txt`, Markdown twins, and JSON-LD, and says which of them Google Search ignores.
 - **Prose linting**: `/docs-lint-setup` scaffolds Vale with the plugin's `docs-editing` style, and the prose-lint hook hands Vale errors and AI-tell warnings to the assistant after each Markdown edit, without rewriting the file.
 - **Review**: the report-only `prose-reviewer` and `seo-auditor` agents return ranked findings from an isolated context.
-- **Cursor parity**: Cursor gets the same skills, agents, and hook scripts, plus `rules/docs-editing-context.mdc` mirroring the router. The Cursor hook wiring follows Cursor's documentation and has not been tested in Cursor.
+- **Cursor parity**: Cursor gets the same skills, agents, and hook scripts, plus `rules/docs-editing-context.mdc` mirroring the router. The hooks were run in Cursor's command-line agent, not in its desktop app.
 
 ## Installation
 
