@@ -22,4 +22,4 @@ tokens:
   - 'embark(?:s|ed|ing)? on'
   - 'underscor(?:e|es|ed|ing) the (?:importance|need|significance)'
   - 'plays? a (?:crucial|pivotal|vital|key) role'
-  - 'serves as a (?:reminder|cornerstone|testament)'
+  - 'serves as (?:a|an|the) (?:(?:central|centralised|centralized|key|powerful|constant) )?(?:reminder|cornerstone|testament|hub|beacon|backbone)'
