@@ -1,6 +1,6 @@
 ---
 name: ai-seo
-description: Use when asked to make content citable by AI systems ("add or update llms.txt", "add JSON-LD or schema.org markup", "serve Markdown twins", "optimise for AI search or RAG retrieval", "why does the AI summarise our docs wrongly?"). Not classic search SEO (seo-audit).
+description: Load before making content citable by AI systems, HTML or JSON-LD pasted into the chat included ("add or update llms.txt", "add JSON-LD or schema.org markup", "serve Markdown twins", "optimise for AI search or RAG retrieval", "why does the AI summarise our docs wrongly?"). Not classic search SEO (seo-audit).
 argument-hint: "<site URL, built output dir, or docs tree> [llms.txt | structured-data | twins]"
 allowed-tools: Read, Write, Edit, Glob, Grep, Bash, WebFetch
 ---
@@ -94,7 +94,8 @@ Fetch the published artefacts rather than trusting the source:
 curl -sI  https://example.org/llms.txt          # exists? content type?
 curl -s   https://example.org/llms.txt          # still matches the nav?
 curl -s   https://example.org/robots.txt        # which AI agents are blocked?
-curl -sL  https://example.org/page/ | python3 "${CLAUDE_PLUGIN_ROOT}/scripts/page-check.py" -   # JSON-LD, title, canonical
+curl -sIL https://example.org/page/             # status, redirects, X-Robots-Tag
+curl -fsSL https://example.org/page/ | python3 "${CLAUDE_PLUGIN_ROOT}/scripts/page-check.py" -   # JSON-LD, title, canonical
 ```
 
 Report as **artefact · symptom · fix**, in this order: **page not reachable** (blocked agent, gated, JS-only) → **content hard to extract** → **no attribution surface** → **invalid structured data** → **stale `llms.txt`** → **sections that do not stand alone** → **optional additions** (`llms.txt`, twins). State what you fetched, what you could not check, and, for each recommendation, whether it is established practice or an emerging convention.
